@@ -1,0 +1,83 @@
+# lair references 2026-12-07T01:10:18Z
+./CONTRIBUTING.md:19:The binaries are built for [Lair](https://github.com/lair-php/lair), and a change often needs
+./CONTRIBUTING.md:21:as `lair-php/lair#123` or with a link to it.
+./CONTRIBUTING.md:4:are welcome as [issues](https://github.com/lair-php/binaries/issues).
+./.github/pull_request_template.md:3:labelled "help wanted" or assigned to you, here or in lair-php/lair; others are closed
+./.github/workflows/build-frankenphp-windows.yml:73:              frankenphp: $frankenphp, built: $built, commit: $commit}' > out/lair-package.json
+./.github/workflows/build-pg-extension.yml:129:              extension: $extension, postgres: $postgres, commit: $commit, settings: $env}' > out/lair-package.json
+./.github/workflows/build-php-linux.yml:118:            > out/lair-package.json
+./.github/workflows/build-php-macos.yml:108:            > out/lair-package.json
+./.github/workflows/build-service.yml:151:              commit: $commit, settings: $env}' > out/lair-package.json
+./.github/workflows/check.yml:1:# Weekly: looks upstream for what versions.json doesn't cover (lairrel check) and reports it as
+./.github/workflows/check.yml:30:          go-version-file: tools/lairrel/go.mod
+./.github/workflows/check.yml:34:          go -C tools/lairrel run . check -versions ../../versions.json -php-build ../../packages/php/macos/build.sh \
+./.github/workflows/manifest.yml:57:          go-version-file: tools/lairrel/go.mod
+./.github/workflows/manifest.yml:64:          go -C tools/lairrel build -o "$RUNNER_TEMP/lairrel" .
+./.github/workflows/manifest.yml:66:          "$RUNNER_TEMP/lairrel" manifest -versions versions.json -channels channels.json -dry-run \
+./.github/workflows/manifest.yml:68:          "$RUNNER_TEMP/lairrel" manifest -versions versions.json -channels channels.json -out "$RUNNER_TEMP/out" \
+./.github/workflows/manifest.yml:73:            "$RUNNER_TEMP/lairrel" verify -pub manifest.pub -channel "$c" "$RUNNER_TEMP/out/$f" "$RUNNER_TEMP/out/$f.sig" \
+./.github/workflows/manifest.yml:7:# The channel rules and their timers are in tools/lairrel/channels.go and versions.json. Runs
+./.github/workflows/pr-gate.yml:2:# and references an open issue, here or in lair-php/lair, that a maintainer has approved for it:
+./.github/workflows/pr-gate.yml:63:            // ("lair-php/lair#123" or a link to it). Work on Lair often spans both, so an
+./.github/workflows/pr-gate.yml:65:            const REPOS = ['lair', 'binaries'];
+./.github/workflows/promote.yml:58:          go-version-file: tools/lairrel/go.mod
+./.github/workflows/promote.yml:62:          go -C tools/lairrel run . decide -versions ../../versions.json -channels ../../channels.json \
+./.github/workflows/release.yml:50:          go-version-file: tools/lairrel/go.mod
+./.github/workflows/release.yml:57:        run: go -C tools/lairrel run . plan -versions ../../versions.json -php "$PHP" -packages "$PACKAGES"
+./packages/cloudflared/mirror.sh:2:# Mirrors cloudflared, the client of Cloudflare's tunnels (`lair share`), checked against GitHub's
+./packages/pgrouting/windows/fetch.sh:3:# which has to carry this pgRouting version (lairrel's osgeo-bundle lookup read it from there).
+./packages/pgvector/source.sh:4:# printed, so lair-package.json can record what was built.
+./README.md:114:`platforms.windows-x64.upstream` (`osgeo-bundle`, `tools/lairrel/osgeo.go`) looks them up per
+./README.md:136:build has `lair-package.json` at the top (what it is, how it was built) and `LICENSES/`.
+./README.md:171:(`release.yml`) asks `tools/lairrel plan` which package versions aren't published yet, builds or
+./README.md:210:(`lairrel check`) looks for what they don't cover and opens issues (label `upstream`); it only
+./README.md:235:Where a build goes (`tools/lairrel/channels.go`, timers in `versions.json` under `channels`):
+./README.md:247:the clock. `lairrel manifest -dry-run` prints every build's channel and why. A rebuild doesn't
+./README.md:274:away. `lairrel decide` does the same locally.
+./README.md:310:SHA-256. `lairrel verify -pub manifest.pub -channel stable manifest.json manifest.json.sig` does the
+./README.md:316:go -C tools/lairrel run . keygen -pub ../../manifest.pub | gh secret set MANIFEST_SIGNING_KEY --env release
+./README.md:326:tools/lairrel/                  release tooling: plan, manifest (channels, build + sign), verify, keygen
+./README.md:34:| `cloudflared` | mirrored (Cloudflare's signed build, for `lair share`) | mirrored (Cloudflare's signed build) | mirrored | 2026 |
+./README.md:41:looked up (`tools/lairrel/upstream.go`, php.net and windows.php.net for PHP) and built or mirrored
+./README.md:4:Meilisearch, Typesense, RustFS, Node.js, cloudflared) for [Lair](https://github.com/lair-php/lair), built
+./scripts/ready-issue.sh:3:# `lairrel manifest -status <file>`: creates or updates it while builds are pending, closes it when
+./scripts/smoke-opentelemetry.php:29:$got = (new LaterClass())->greet('lair');
+./scripts/smoke-opentelemetry.php:30:if ($got !== 'hello lair (pre) (post)') {
+./scripts/smoke-service.sh:112:    check "SET/GET" bash -c "'$D/$PKG-cli' -p 63799 SET lair works >/dev/null && test \"\$('$D/$PKG-cli' -p 63799 GET lair)\" = works"
+./scripts/smoke-service.sh:123:    check "index a document" curl -fs -X POST http://127.0.0.1:7709/indexes/lair/documents -H 'Content-Type: application/json' -d '[{"id":1,"name":"lair"}]'
+./scripts/smoke-service.sh:128:    "$D/typesense-server" --data-dir "$data" --api-key=lair --api-address=127.0.0.1 --api-port=8199 \
+./scripts/smoke-service.sh:133:    check "create a collection" curl -fs -X POST http://127.0.0.1:8199/collections -H 'X-TYPESENSE-API-KEY: lair' \
+./scripts/smoke-service.sh:134:      -d '{"name":"lair","fields":[{"name":"name","type":"string"}]}'
+./scripts/smoke-service.sh:181:    printf 'package main\n\nimport (\n\t"crypto/sha256"\n\t"fmt"\n)\n\nfunc main() {\n\tfmt.Println(len(sha256.Sum256([]byte("lair"))))\n}\n' >"$tmp/hello/main.go"
+./scripts/smoke-service.sh:58:      -c "select digest('lair', 'sha256'), uuid_generate_v4(), gen_random_uuid(), similarity('lair', 'block'), 'a=>1'::hstore, 'A'::citext = 'a'"
+./scripts/smoke-service.sh:73:    check "createdb" "$D/bin/createdb" -h 127.0.0.1 -p 54329 -U postgres lair
+./scripts/smoke-service.sh:93:      -e 'create database lair; create table lair.t (id int primary key, v json) engine=innodb; insert into lair.t values (1, json_object("a", 1)); select * from lair.t'
+./scripts/smoke-valkey.ps1:42:Check 'SET/GET' { Invoke-Cli SET lair works | Out-Null; if ((Invoke-Cli GET lair) -ne 'works') { throw 'GET mismatch' } }
+./scripts/smoke-valkey.ps1:60:    if ((Invoke-Cli GET lair) -ne 'works') { throw 'data lost after restart' }
+./scripts/upstream-issues.sh:2:# Turns the findings of `lairrel check` into issues (label: upstream):
+./scripts/windows/package-php-exts.ps1:136:} | ConvertTo-Json | Set-Content (Join-Path $Out 'lair-package.json') -Encoding utf8
+./scripts/windows/smoke-frankenphp.ps1:26:$ini | Set-Content "$work\ini\lair.ini" -Encoding ascii
+./scripts/windows/smoke-service.ps1:107:        Check 'createdb' { Invoke-Native "$bin/createdb.exe" @('-h', '127.0.0.1', '-p', '54329', '-U', 'postgres', 'lair') }
+./scripts/windows/smoke-service.ps1:134:            Invoke-Native $client ($sql + @('-e', 'create database lair; create table lair.t (id int primary key, v json) engine=innodb; insert into lair.t values (1, json_object(''a'', 1))')) | Out-Null
+./scripts/windows/smoke-service.ps1:151:            Invoke-RestMethod -Method Post 'http://127.0.0.1:7709/indexes/lair/documents' -ContentType 'application/json' -Body '[{"id":1,"name":"lair"}]' | Out-Null
+./scripts/windows/smoke-service.ps1:216:    let digest = ring::digest::digest(&ring::digest::SHA256, b"lair");
+./scripts/windows/smoke-service.ps1:254:	fmt.Println(len(sha256.Sum256([]byte("lair"))))
+./scripts/windows/smoke-service.ps1:98:                '-c', "select encode(digest('lair', 'sha256'), 'hex'), gen_random_uuid(), similarity('lair', 'block'), 'a=>1'::hstore, 'A'::citext = 'a'")) | Out-Null
+./tools/lairrel/decide.go:16://	lairrel decide -action promote-beta|promote-stable|hold|unhold|yank|unyank -target <target> [-reason <text>]
+./tools/lairrel/decide.go:29:	target := fs.String("target", "", "what the decision is about (see lairrel decide)")
+./tools/lairrel/decide_test.go:97:	body, waiting := statusReport(place(builds, d, 48*time.Hour, 7*24*time.Hour, now), "lair-php/binaries", now)
+./tools/lairrel/go.mod:1:module github.com/lair-php/binaries/tools/lairrel
+./tools/lairrel/main.go:1:// lairrel is the release tooling for Lair's binaries:
+./tools/lairrel/main.go:3://	lairrel plan     -versions versions.json -repo owner/name   which packages still need building
+./tools/lairrel/main.go:44:		fmt.Fprintln(os.Stderr, "lairrel:", err)
+./tools/lairrel/main.go:4://	lairrel manifest -versions versions.json -channels channels.json -out dir [-status file] [-dry-run]
+./tools/lairrel/main.go:50:	fmt.Fprintln(os.Stderr, "usage: lairrel plan|manifest|decide|check|verify|keygen [flags]")
+./tools/lairrel/main.go:6://	lairrel decide   -action promote-beta -target postgres-19.0  record a channel decision in channels.json
+./tools/lairrel/main.go:7://	lairrel check    -versions versions.json -out findings.json   new lines, end of life, newer pinned versions
+./tools/lairrel/main.go:8://	lairrel verify   -pub manifest.pub [-channel stable] manifest.json manifest.json.sig
+./tools/lairrel/main.go:9://	lairrel keygen   -pub manifest.pub                          new signing key: public to file, private to stdout
+./tools/lairrel/manifest.go:217:		return errors.New("usage: lairrel verify -pub manifest.pub [-channel stable] manifest.json manifest.json.sig")
+./tools/lairrel/manifest.go:251://	lairrel keygen -pub manifest.pub | gh secret set MANIFEST_SIGNING_KEY --env release
+./tools/lairrel/manifest.go:270:		return nil, errors.New("MANIFEST_SIGNING_KEY must be a base64 ed25519 seed (lairrel keygen)")
+## total (excluding AGENTS.md)
+205

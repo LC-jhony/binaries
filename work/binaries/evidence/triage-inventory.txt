@@ -1,0 +1,24 @@
+# inventory 2026-12-07T01:10:18Z
+## combined sha256 of all non-work files
+02c855d9263949ce9e9b9a6c0eb496a9063ad746fd00555ccf02988abaf07856  -
+## file types
+versions.json:                 JSON text data
+channels.json:                 JSON text data
+manifest.pub:                  ASCII text
+tools/lairrel/main.go:        C source, ASCII text
+scripts/lib.sh:                Unicode text, UTF-8 text
+.github/workflows/release.yml: ASCII text
+## counts by extension
+     59 sh
+     15 go
+     13 yml
+     13 ps1
+      4 md
+      2 json
+      1 pub
+      1 php
+      1 mod
+      1 gitignore
+      1 gitattributes
+## file total
+111

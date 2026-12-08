@@ -1,0 +1,27 @@
+# dynamic checks 2026-12-07T01:11:25Z
+## go tests
+ok  	github.com/lair-php/binaries/tools/lairrel	(cached)
+## jq parse
+JSON OK
+## bash syntax
+bash syntax OK
+## lair-package.json reproduction
+{
+  "package": "php",
+  "version": "8.5.1",
+  "build": 2,
+  "platform": "macos-arm64",
+  "min_os": "13.0",
+  "built": "2026-12-06T20:00:00Z",
+  "commit": "deadbeef",
+  "static_php_cli": "2.8.5",
+  "extensions": {
+    "compiled_in": [
+      "bcmath",
+      "redis"
+    ],
+    "shared": [
+      "xdebug"
+    ]
+  }
+}
