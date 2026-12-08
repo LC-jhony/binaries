@@ -2,16 +2,20 @@
   "baseline": "2026-10-16T19:00:00Z",
   "approved": {
     "laravel-cli-0.5.2-build1-linux-arm64": {
-      "beta": "2026-12-08T21:45:29Z"
+      "beta": "2026-12-08T21:45:29Z",
+      "stable": "2026-12-08T23:14:51Z"
     },
     "laravel-cli-0.5.2-build1-linux-x64": {
-      "beta": "2026-12-08T21:45:29Z"
+      "beta": "2026-12-08T21:45:29Z",
+      "stable": "2026-12-08T23:14:51Z"
     },
     "laravel-cli-0.5.2-build1-macos-arm64": {
-      "beta": "2026-12-08T21:45:29Z"
+      "beta": "2026-12-08T21:45:29Z",
+      "stable": "2026-12-08T23:14:51Z"
     },
     "laravel-cli-0.5.2-build1-windows-x64": {
-      "beta": "2026-12-08T21:45:29Z"
+      "beta": "2026-12-08T21:45:29Z",
+      "stable": "2026-12-08T23:14:51Z"
     }
   },
   "hold": {},
