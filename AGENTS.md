@@ -16,8 +16,7 @@ dev server. README.md documents packages and workflows; keep this file to what i
 - `packages/<name>/{mirror.sh,source.sh,<platform>/build.sh}` — mirror/build scripts.
   `scripts/lib.sh` holds `fetch`, `check_sha256`/`check_md5`, `pack`, upstream lookups;
   `scripts/smoke-*` validate artifacts, `verify-{linux,macos}.sh` check linkage/deployment targets,
-  `publish.sh` uploads. Workflows are documented in README.md but absent from this checkout —
-  don't waste time looking for `.github/`.
+  `publish.sh` uploads. Workflows are documented in README.md and live in `.github/workflows/`.
 
 ## Commands
 
