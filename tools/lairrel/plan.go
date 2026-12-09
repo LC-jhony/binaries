@@ -71,6 +71,22 @@ func runPlan(args []string) error {
 		fmt.Fprintf(os.Stderr, "to build   %s\n", name)
 		return true
 	}
+	// ready reports whether every extension b needs for its smoke test (pgRouting: PostGIS)
+	// is published for the same major and platform. One run's matrix jobs aren't ordered, so
+	// an extension is only planned after its requirements came out of an earlier run.
+	ready := func(name string, p pkgConfig, major, platform string) bool {
+		var missing []string
+		for _, req := range p.Requires {
+			if pkg := req + "-pg" + major; !publishedFor(releases, pkg, platform) {
+				missing = append(missing, pkg)
+			}
+		}
+		if len(missing) > 0 {
+			fmt.Fprintf(os.Stderr, "waiting    %s-pg%s %s (needs %s)\n", name, major, platform, strings.Join(missing, ", "))
+			return false
+		}
+		return true
+	}
 
 	phpMacOS, phpLinux, phpExtsWindows, frankenWindows := []build{}, []build{}, []build{}, []build{}
 	builds, extensions, mirrors := []build{}, []build{}, []build{}
@@ -214,7 +230,7 @@ func runPlan(args []string) error {
 				// An extension: one package per PostgreSQL major, built after postgres (release.yml).
 				if majors := p.majors(platform); len(majors) > 0 {
 					for _, major := range majors {
-						if b := (build{Package: name + "-pg" + major, Version: ver, Platform: platform, Build: c.Build}); needed(b) {
+						if b := (build{Package: name + "-pg" + major, Version: ver, Platform: platform, Build: c.Build}); needed(b) && ready(name, p, major, platform) {
 							extensions = append(extensions, b)
 						}
 					}
@@ -248,7 +264,7 @@ func runPlan(args []string) error {
 					fmt.Fprintf(os.Stderr, "::warning::%s %s for PostgreSQL %s on %s is in none of its lines\n", name, ver, major, platform)
 					continue
 				}
-				if b := (build{Package: name + "-pg" + major, Version: ver, Platform: platform, Build: c.Build}); needed(b) {
+				if b := (build{Package: name + "-pg" + major, Version: ver, Platform: platform, Build: c.Build}); needed(b) && ready(name, p, major, platform) {
 					extensions = append(extensions, b)
 				}
 			}
@@ -275,6 +291,22 @@ func runPlan(args []string) error {
 		return err
 	}
 	return nil
+}
+
+// publishedFor reports whether any build of pkg (e.g. postgis-pg17) is an asset of a release,
+// for platform.
+func publishedFor(releases []release, pkg, platform string) bool {
+	for _, r := range releases {
+		if !strings.HasPrefix(r.TagName, pkg+"-") {
+			continue
+		}
+		for _, a := range r.Assets {
+			if _, p, ok := parseAsset(r.TagName, a.Name); ok && p == platform {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // latestWindowsPHP returns the version of each minor that windows.php.net's releases.json lists
