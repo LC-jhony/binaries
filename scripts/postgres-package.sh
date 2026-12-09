@@ -26,7 +26,8 @@ tmp="$(mktemp -d)"
 gh release download "${asset%-build*}" -p "$asset" -D "$tmp" >&2
 mkdir -p "$DIR"
 if [[ "$ext" == zip ]]; then
-  (cd "$DIR" && unzip -q "$tmp/$asset")
+  # Not every Windows runner image has unzip in Git Bash; 7-Zip is always installed.
+  (cd "$DIR" && { command -v unzip >/dev/null && unzip -q "$tmp/$asset" || 7z x -y -bd "$tmp/$asset" >/dev/null; })
 else
   tar -C "$DIR" -xzf "$tmp/$asset"
 fi
