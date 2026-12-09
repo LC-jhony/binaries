@@ -10,7 +10,7 @@
 # Not included: raster (GDAL), SFCGAL, protobuf (ST_AsMVT, ST_AsGeobuf), address_standardizer
 # (it would need the system's PCRE2 on Linux).
 # Usage: packages/postgis/build.sh <version> <postgres-dir> <out-dir>
-#   GEOS_VERSION PROJ_VERSION JSONC_TAG SQLITE_VERSION SQLITE_YEAR LIBXML2_VERSION CMAKE_VERSION
+#   GEOS_VERSION PROJ_VERSION JSONC_TAG SQLITE_VERSION SQLITE_YEAR SQLITE_SHA3 LIBXML2_VERSION CMAKE_VERSION
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 . "$HERE/../../scripts/lib.sh"

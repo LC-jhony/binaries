@@ -2,11 +2,11 @@
 # Downloads the source of PostGIS and of the libraries the package bundles, each checked against
 # what upstream publishes: PostGIS (MD5 file on download.osgeo.org, or its git tag where a release
 # has none) and PROJ (MD5 file), GEOS and json-c
-# (the SHA-256 GitHub recorded for the release asset), SQLite (SHA3-256 on its download page) and
-# libxml2 (GNOME's .sha256sum), the last two for Linux, where they are linked in. The folder is
-# what the build unpacks and what is published as the package's source (GPL-2.0, GEOS LGPL).
+# (the SHA-256 GitHub recorded for the release asset), SQLite (the SHA3-256 pinned in
+# versions.json) and libxml2 (GNOME's .sha256sum), the last two for Linux, where they are linked in.
+# The folder is what the build unpacks and what is published as the package's source (GPL-2.0, GEOS LGPL).
 # Usage: packages/postgis/source.sh <version> <dir>
-#   GEOS_VERSION PROJ_VERSION JSONC_TAG SQLITE_VERSION SQLITE_YEAR LIBXML2_VERSION (versions.json)
+#   GEOS_VERSION PROJ_VERSION JSONC_TAG SQLITE_VERSION SQLITE_YEAR SQLITE_SHA3 LIBXML2_VERSION (versions.json)
 set -euo pipefail
 . "$(dirname "$0")/../../scripts/lib.sh"
 V="${1:?usage: source.sh <version> <dir>}"; DIR="${2:?usage: source.sh <version> <dir>}"
@@ -39,9 +39,11 @@ check_sha256 "$f" "$(github_digest json-c/json-c "$JSONC_TAG" "$f")"
 
 f="sqlite-autoconf-$SQLITE_VERSION.tar.gz"
 fetch "https://www.sqlite.org/$SQLITE_YEAR/$f" "$f"
-want="$(fetch_text https://www.sqlite.org/download.html | awk -F, -v f="$SQLITE_YEAR/$f" '$1 == "PRODUCT" && $3 == f {print $5}')"
+# The download page lists only the current release, so an older pin can't be checked there:
+# versions.json carries its SHA3-256 (SQLITE_SHA3).
+: "${SQLITE_SHA3:?SQLITE_SHA3 is required}"
 got="$(python3 -c 'import hashlib, sys; print(hashlib.sha3_256(open(sys.argv[1], "rb").read()).hexdigest())' "$f")"
-[[ -n "$want" && "$got" == "$want" ]] || { echo "::error::$f: SHA3-256 $got, expected ${want:-(none)}" >&2; exit 1; }
+[[ "$got" == "$SQLITE_SHA3" ]] || { echo "::error::$f: SHA3-256 $got, expected $SQLITE_SHA3" >&2; exit 1; }
 echo "✓ $f SHA3-256 $got"
 
 f="libxml2-$LIBXML2_VERSION.tar.xz"
