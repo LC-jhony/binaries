@@ -88,7 +88,9 @@ jobs:
 
       - name: Build tools
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y --no-install-recommends cmake bison flex patchelf
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake bison flex patchelf
       - name: Build
         if: runner.os == 'Linux'
         run: bash "packages/$EXT/build.sh" "$VERSION" pg out
