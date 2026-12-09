@@ -276,15 +276,27 @@ func latestVersions(name string, p pkgConfig) (vers []string, problems []string)
 	return vers, problems
 }
 
-// latestPostGIS reads the source releases on download.osgeo.org (postgis-3.6.4.tar.gz).
+// latestPostGIS reads the source releases on download.osgeo.org (postgis-3.6.4.tar.gz), or the
+// release tags on GitHub when OSGeo is down.
 func latestPostGIS(lines []string) (map[string]string, error) {
+	var vs []string
 	page, err := getText("https://download.osgeo.org/postgis/source/")
 	if err != nil {
-		return nil, err
-	}
-	var vs []string
-	for _, m := range regexp.MustCompile(`postgis-(\d+\.\d+\.\d+)\.tar\.gz"`).FindAllStringSubmatch(page, -1) {
-		vs = append(vs, m[1])
+		var tags []struct {
+			Name string `json:"name"`
+		}
+		if err := getJSON("https://api.github.com/repos/postgis/postgis/tags?per_page=100", &tags); err != nil {
+			return nil, fmt.Errorf("download.osgeo.org: %v; github.com/postgis/postgis: %w", err, err)
+		}
+		for _, t := range tags {
+			if regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(t.Name) {
+				vs = append(vs, t.Name)
+			}
+		}
+	} else {
+		for _, m := range regexp.MustCompile(`postgis-(\d+\.\d+\.\d+)\.tar\.gz"`).FindAllStringSubmatch(page, -1) {
+			vs = append(vs, m[1])
+		}
 	}
 	return newestPerLine(lines, vs), nil
 }
