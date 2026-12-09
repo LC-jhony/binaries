@@ -143,7 +143,7 @@
       "publish_source": true
     },
     "mongodb": {
-      "lines": ["7.0", "8.0", "9.0"],
+      "lines": ["7.0", "8.0.38", "9.0"],
       "platforms": {
         "macos-arm64": { "how": "mirror", "build": 1 },
         "windows-x64": { "how": "mirror", "build": 1 },
