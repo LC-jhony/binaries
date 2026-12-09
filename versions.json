@@ -84,7 +84,7 @@
       },
       "env": {
         "GEOS_VERSION": "3.15.0", "PROJ_VERSION": "9.9.0", "JSONC_TAG": "json-c-0.19-20260627",
-        "SQLITE_VERSION": "3540100", "SQLITE_YEAR": "2026", "LIBXML2_VERSION": "2.14.6",
+        "SQLITE_VERSION": "3550000", "SQLITE_YEAR": "2026", "LIBXML2_VERSION": "2.14.6",
         "CMAKE_VERSION": "4.4.5", "MIN_OS": "13.0"
       },
       "publish_source": true
