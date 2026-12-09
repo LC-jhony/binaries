@@ -69,12 +69,20 @@ jobs:
           ACTOR: ${{ github.actor }}
           ACTOR_ID: ${{ github.actor_id }}
         run: |
-          git config user.name "$ACTOR"
-          git config user.email "$ACTOR_ID+$ACTOR@users.noreply.github.com"
+          # -c instead of git config: one command, and nothing left behind in the checkout.
+          identity=(-c user.name="$ACTOR" -c user.email="$ACTOR_ID+$ACTOR@users.noreply.github.com")
+          if git diff --quiet channels.json; then
+            echo "::error::decide changed nothing in channels.json"
+            exit 1
+          fi
           msg="Channels: $ACTION $TARGET${REASON:+ ($REASON)}"
-          git commit -q -m "$msg" -m "$(cat "$RUNNER_TEMP/changes.txt")" channels.json
+          git "${identity[@]}" commit -q -m "$msg" -m "$(cat "$RUNNER_TEMP/changes.txt")" channels.json
           # Someone may have pushed since the checkout: replay the decision on top once.
-          git push -q origin HEAD:main || { git pull -q --rebase origin main && git push -q origin HEAD:main; }
+          if ! git push -q origin HEAD:main; then
+            echo "::warning::push to main was rejected, rebasing on origin/main and retrying"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   manifest:
