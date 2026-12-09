@@ -28,8 +28,12 @@ sed -i 's/__GNU_VISIBLE/1/' /usr/include/dlfcn.h
 
 cd "valkey-$VERSION"
 # TLS stays off like on macOS: Lair only listens on 127.0.0.1.
+# MSYS2 has neither epoll nor kqueue, so the event loop is select(), whose fd_set is
+# capped at FD_SETSIZE (64 by default on Windows): maxclients (10000, or less under the
+# runner's fd limit) doesn't fit and the server exits at startup. A larger fd_set is
+# just a bigger bitmap; the runtime still only sees the few fds the process opens.
 # _GNU_SOURCE: MSYS's newlib only declares asprintf() and friends with it.
-make -j"$(nproc)" BUILD_TLS=no MALLOC=libc USE_SYSTEMD=no CFLAGS="-D_GNU_SOURCE -Wno-char-subscripts"
+make -j"$(nproc)" BUILD_TLS=no MALLOC=libc USE_SYSTEMD=no CFLAGS="-D_GNU_SOURCE -DFD_SETSIZE=16384 -Wno-char-subscripts"
 
 cd "$WORK/.."
 rm -rf "$OUT" && mkdir -p "$OUT/LICENSES"
