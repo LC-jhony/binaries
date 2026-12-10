@@ -9,7 +9,8 @@ set -euo pipefail
 MAJOR="${1:?usage: osgeo-bundle.sh <major> <dir> [<postgis-version>]}"; DIR="${2:?}"; V="${3:-}"
 base="https://download.osgeo.org/postgis/windows/pg$MAJOR"
 if [[ -z "$V" ]]; then
-  V="$(fetch_text "$base/" | grep -o "postgis-bundle-pg$MAJOR-[0-9.]*x64\.zip\"" | sed -E 's/.*-([0-9.]+)x64.*/\1/' | sort -V | tail -1)"
+  # grep finds nothing for a major without a current bundle: don't let set -e abort here.
+  V="$(fetch_text "$base/" | grep -o "postgis-bundle-pg$MAJOR-[0-9.]*x64\.zip\"" | sed -E 's/.*-([0-9.]+)x64.*/\1/' | sort -V | tail -1 || true)"
 fi
 if [[ -z "$V" ]]; then
   # No bundle in the major's folder: the newest one archive/ keeps (PostgreSQL 15).
