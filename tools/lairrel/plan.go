@@ -255,7 +255,7 @@ func runPlan(args []string) error {
 				continue
 			}
 			for _, major := range p.majors(platform) {
-				ver, err := upstreamFuncs[c.Upstream](name, major)
+				ver, err := upstreamFuncs[c.Upstream](name, major, p.Lines)
 				if err != nil {
 					fmt.Fprintf(os.Stderr, "::warning::%s for PostgreSQL %s on %s: %v\n", name, major, platform, err)
 					continue

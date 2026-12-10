@@ -6,12 +6,13 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 )
 
 // upstreamFuncs find the version of an extension for one PostgreSQL major on a platform with an
-// upstream of its own (platformConfig.Upstream).
-var upstreamFuncs = map[string]func(extension, major string) (string, error){
+// upstream of its own (platformConfig.Upstream). lines are the package's release lines.
+var upstreamFuncs = map[string]func(extension, major string, lines []string) (string, error){
 	"osgeo-bundle": osgeoBundleVersion,
 }
 
@@ -19,38 +20,61 @@ const osgeoWindows = "https://download.osgeo.org/postgis/windows/"
 
 var osgeoBundle = regexp.MustCompile(`postgis-bundle-pg(\d+)-(\d+\.\d+\.\d+)x64\.zip"`)
 
-// osgeoBundle finds OSGeo's current PostGIS bundle for Windows of a major: its version and URL.
-// The folder of a major holds the current one; older ones are in archive/.
-func osgeoCurrentBundle(major string) (version, url string, err error) {
-	page, err := getText(osgeoWindows + "pg" + major + "/")
-	if err != nil {
-		return "", "", err
-	}
-	for _, m := range osgeoBundle.FindAllStringSubmatch(page, -1) {
-		if m[1] == major && (version == "" || cmpVersion(m[2], version) > 0) {
-			version = m[2]
+type osgeoBundleEntry struct{ version, url string }
+
+// osgeoBundles lists OSGeo's PostGIS bundles for Windows of a major, newest first: the ones its
+// folder holds now and the older ones in archive/.
+func osgeoBundles(major string) ([]osgeoBundleEntry, error) {
+	var out []osgeoBundleEntry
+	seen := map[string]bool{}
+	for _, dir := range []string{"", "archive/"} {
+		page, err := getText(osgeoWindows + "pg" + major + "/" + dir)
+		if err != nil {
+			if dir == "" {
+				return nil, err
+			}
+			continue // no archive/ for this major
+		}
+		for _, m := range osgeoBundle.FindAllStringSubmatch(page, -1) {
+			if m[1] != major || seen[m[2]] {
+				continue
+			}
+			seen[m[2]] = true
+			name := strings.TrimSuffix(m[0], `"`)
+			out = append(out, osgeoBundleEntry{m[2], osgeoWindows + "pg" + major + "/" + dir + name})
 		}
 	}
-	if version == "" {
-		return "", "", fmt.Errorf("no PostGIS bundle for PostgreSQL %s on download.osgeo.org", major)
+	if len(out) == 0 {
+		return nil, fmt.Errorf("no PostGIS bundle for PostgreSQL %s on download.osgeo.org", major)
 	}
-	return version, fmt.Sprintf("%spg%s/postgis-bundle-pg%s-%sx64.zip", osgeoWindows, major, major, version), nil
+	slices.SortFunc(out, func(a, b osgeoBundleEntry) int { return cmpVersion(b.version, a.version) })
+	return out, nil
 }
 
 var pgroutingSQL = regexp.MustCompile(`(?:^|/)pgrouting--(\d+\.\d+\.\d+)\.sql$`)
 
 // osgeoBundleVersion is the version of PostGIS (the bundle's own) or pgRouting (which comes in the
-// bundle, with its version only in its file names) in OSGeo's current bundle of a major. For
-// pgRouting it reads the bundle's file list only, with range requests: bundles are ~120 MB.
-func osgeoBundleVersion(extension, major string) (string, error) {
-	version, url, err := osgeoCurrentBundle(major)
-	if err != nil || extension == "postgis" {
-		return version, err
+// bundle, with its version only in its file names) in OSGeo's bundle of a major. For PostGIS it is
+// the newest bundle within the package's lines: the folder only has the current one, and archive/
+// keeps the ones a pinned line still needs. For pgRouting it reads the current bundle's file list
+// only, with range requests: bundles are ~120 MB.
+func osgeoBundleVersion(extension, major string, lines []string) (string, error) {
+	bundles, err := osgeoBundles(major)
+	if err != nil {
+		return "", err
+	}
+	if extension == "postgis" {
+		for _, b := range bundles {
+			if slices.ContainsFunc(lines, func(l string) bool { return inLine(b.version, l) }) {
+				return b.version, nil
+			}
+		}
+		return bundles[0].version, nil // none in lines: the caller warns
 	}
 	if extension != "pgrouting" {
 		return "", fmt.Errorf("OSGeo's bundle has no %s", extension)
 	}
-	files, err := remoteZipFiles(url)
+	files, err := remoteZipFiles(bundles[0].url)
 	if err != nil {
 		return "", err
 	}
@@ -59,7 +83,7 @@ func osgeoBundleVersion(extension, major string) (string, error) {
 			return m[1], nil
 		}
 	}
-	return "", fmt.Errorf("no pgRouting in %s", url)
+	return "", fmt.Errorf("no pgRouting in %s", bundles[0].url)
 }
 
 // remoteZipFiles lists the files of a zip archive on a server that answers range requests,
