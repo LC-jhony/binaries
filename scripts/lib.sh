@@ -2,13 +2,15 @@
 #   . "$(dirname "$0")/../../scripts/lib.sh"
 
 # fetch <url> <file>: downloads with retries, failing on HTTP errors.
+# Upstream mirrors (download.osgeo.org) flap with 500/502 for minutes at a time: retry long enough
+# to ride that out instead of failing the job. Checksums still verify what finally arrives.
 fetch() {
-  curl -fsSL --retry 3 --retry-all-errors -o "$2" "$1"
+  curl -fsSL --retry 6 --retry-delay 10 --retry-max-time 180 --retry-all-errors -o "$2" "$1"
 }
 
 # fetch_text <url>: prints a small file (checksum lists, API answers).
 fetch_text() {
-  curl -fsSL --retry 3 --retry-all-errors "$1"
+  curl -fsSL --retry 6 --retry-delay 10 --retry-max-time 180 --retry-all-errors "$1"
 }
 
 # Read from stdin: with a file name, Git Bash's sha256sum escapes Windows paths ("<hash>").
