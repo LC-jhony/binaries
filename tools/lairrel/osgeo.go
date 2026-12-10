@@ -20,7 +20,10 @@ const osgeoWindows = "https://download.osgeo.org/postgis/windows/"
 
 var osgeoBundle = regexp.MustCompile(`postgis-bundle-pg(\d+)-(\d+\.\d+\.\d+)x64\.zip"`)
 
-type osgeoBundleEntry struct{ version, url string }
+type osgeoBundleEntry struct {
+	version, url string
+	current      bool
+}
 
 // osgeoBundles lists OSGeo's PostGIS bundles for Windows of a major, newest first: the ones its
 // folder holds now and the older ones in archive/.
@@ -41,7 +44,7 @@ func osgeoBundles(major string) ([]osgeoBundleEntry, error) {
 			}
 			seen[m[2]] = true
 			name := strings.TrimSuffix(m[0], `"`)
-			out = append(out, osgeoBundleEntry{m[2], osgeoWindows + "pg" + major + "/" + dir + name})
+			out = append(out, osgeoBundleEntry{m[2], osgeoWindows + "pg" + major + "/" + dir + name, dir == ""})
 		}
 	}
 	if len(out) == 0 {
@@ -74,7 +77,18 @@ func osgeoBundleVersion(extension, major string, lines []string) (string, error)
 	if extension != "pgrouting" {
 		return "", fmt.Errorf("OSGeo's bundle has no %s", extension)
 	}
-	files, err := remoteZipFiles(bundles[0].url)
+	// pgrouting/windows/fetch.sh downloads the current bundle (no version given): read that one.
+	current := bundles[0]
+	for _, b := range bundles {
+		if b.current {
+			current = b
+			break
+		}
+	}
+	if !current.current {
+		return "", fmt.Errorf("no current PostGIS bundle for PostgreSQL %s", major)
+	}
+	files, err := remoteZipFiles(current.url)
 	if err != nil {
 		return "", err
 	}
@@ -83,7 +97,7 @@ func osgeoBundleVersion(extension, major string, lines []string) (string, error)
 			return m[1], nil
 		}
 	}
-	return "", fmt.Errorf("no pgRouting in %s", bundles[0].url)
+	return "", fmt.Errorf("no pgRouting in %s", current.url)
 }
 
 // remoteZipFiles lists the files of a zip archive on a server that answers range requests,
