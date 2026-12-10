@@ -10,8 +10,12 @@ MAJOR="${1:?usage: osgeo-bundle.sh <major> <dir> [<postgis-version>]}"; DIR="${2
 base="https://download.osgeo.org/postgis/windows/pg$MAJOR"
 if [[ -z "$V" ]]; then
   V="$(fetch_text "$base/" | grep -o "postgis-bundle-pg$MAJOR-[0-9.]*x64\.zip\"" | sed -E 's/.*-([0-9.]+)x64.*/\1/' | sort -V | tail -1)"
-  [[ -n "$V" ]] || { echo "::error::no PostGIS bundle for PostgreSQL $MAJOR" >&2; exit 1; }
 fi
+if [[ -z "$V" ]]; then
+  # No bundle in the major's folder: the newest one archive/ keeps (PostgreSQL 15).
+  V="$(fetch_text "$base/archive/" 2>/dev/null | grep -o "postgis-bundle-pg$MAJOR-[0-9.]*x64\.zip\"" | sed -E 's/.*-([0-9.]+)x64.*/\1/' | sort -V | tail -1 || true)"
+fi
+[[ -n "$V" ]] || { echo "::error::no PostGIS bundle for PostgreSQL $MAJOR" >&2; exit 1; }
 name="postgis-bundle-pg$MAJOR-${V}x64.zip"
 url="$base/$name"
 curl -fsI "$url" >/dev/null 2>&1 || url="$base/archive/$name"

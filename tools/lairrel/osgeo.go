@@ -77,18 +77,16 @@ func osgeoBundleVersion(extension, major string, lines []string) (string, error)
 	if extension != "pgrouting" {
 		return "", fmt.Errorf("OSGeo's bundle has no %s", extension)
 	}
-	// pgrouting/windows/fetch.sh downloads the current bundle (no version given): read that one.
-	current := bundles[0]
+	// pgrouting/windows/fetch.sh downloads the current bundle: read that one. With none in the
+	// major's folder (PostgreSQL 15), both take the newest one archive/ keeps.
+	pick := bundles[0]
 	for _, b := range bundles {
 		if b.current {
-			current = b
+			pick = b
 			break
 		}
 	}
-	if !current.current {
-		return "", fmt.Errorf("no current PostGIS bundle for PostgreSQL %s", major)
-	}
-	files, err := remoteZipFiles(current.url)
+	files, err := remoteZipFiles(pick.url)
 	if err != nil {
 		return "", err
 	}
@@ -97,7 +95,7 @@ func osgeoBundleVersion(extension, major string, lines []string) (string, error)
 			return m[1], nil
 		}
 	}
-	return "", fmt.Errorf("no pgRouting in %s", current.url)
+	return "", fmt.Errorf("no pgRouting in %s", pick.url)
 }
 
 // remoteZipFiles lists the files of a zip archive on a server that answers range requests,
