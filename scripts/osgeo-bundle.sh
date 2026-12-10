@@ -18,5 +18,6 @@ curl -fsI "$url" >/dev/null 2>&1 || url="$base/archive/$name"
 rm -rf "$DIR" && mkdir -p "$DIR"
 fetch "$url" "$DIR/$name" >&2
 check_md5 "$DIR/$name" "$(fetch_text "$url.md5" | awk '{print $1}')" >&2
-(cd "$DIR" && unzip -q "$name" && rm "$name")
+# Not every Windows runner image has unzip in Git Bash; 7-Zip is always installed.
+(cd "$DIR" && { command -v unzip >/dev/null && unzip -q "$name" || 7z x -y -bd "$name" >/dev/null; } && rm "$name")
 dirname "$(find "$DIR" -name postgis.control | head -1)" | sed 's|/share/extension$||'
